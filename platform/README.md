@@ -28,10 +28,11 @@ fork is based on, and checks it against its digest. It installs this revision's
 headers and platform layer over the release, then records the revision in the
 SDK directory's `.ps5-sdk-revision`.
 
-The release's binaries (crt, libc, the stubs, libc++ and the host tools) are
-kept as released rather than rebuilt here. Those are the binaries every
-project has been validated with on the console. A rebuild with another
-compiler is not byte-identical, and the fork changes none of them.
+On the `runescape` branch the setup script rebuilds this revision's libc and
+CRT and adds stubs missing from the release. This preserves the local syscall,
+private-file-mapping and loader-prefix behavior; existing release stubs,
+libc++ and the other host tools remain as released. Host tests and cross-builds
+do not establish console qualification for these rebuilt binaries.
 
 - `include/ps5platform/`: the headers.
 - `src/`: the library, including the capability probe (`src/probe.c`).

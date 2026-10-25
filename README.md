@@ -41,14 +41,67 @@ A project pins a revision of this fork. Its dependency setup exports that
 revision with `git archive` and runs `platform/tools/setup-sdk.sh` from the
 export: the script downloads the upstream v0.42 release, checks its digest,
 installs this revision's headers, compiler wrappers and platform layer over it,
-and records the revision in the SDK directory's `.ps5-sdk-revision`. The
-release's binaries (crt, libc, the stubs, libc++ and the host tools) are kept as
-released: they are the binaries every project was validated with on the
-console. More in [platform/README.md](platform/README.md).
+and records the revision in the SDK directory's `.ps5-sdk-revision`. On the
+`runescape` branch it also rebuilds libc and the CRT, and adds import stubs
+missing from the release. Existing release stubs, libc++ and the other host
+tools remain as released. More in [platform/README.md](platform/README.md).
 
 Beside the platform layer, the fork changes the host compiler wrappers
 (`host/bin/`), which assume IEEE denormals, and corrects the machine context in
 the SDK's own `sys/_ucontext.h`.
+
+## RuneScape SDK integration
+
+The `runescape` branch starts from mihawk/main
+`3e31e0b1b68ada28beca68adc480cf0c3d17b9df`. Comparing the Forever snapshot
+`a2dad143` against all 928 upstream ancestors identifies
+`b5efad528e0ac1b8289f39d72a0e890ff68ff0a6` as its closest content base:
+2,047 identical files, 10 modified files, eight local additions and 15 omitted
+documentation/evidence files. The snapshot is not an exact upstream tree.
+The four later upstream commits are `c32d2be7` (application-pool direct memory),
+`91358a47` (upstream disposition), `9d048784` (2 MiB heap growth) and
+`3e31e0b1` (console evidence).
+
+Local compatibility retained here:
+
+- CRT absolute-path prefix registration/remapping, its public header and host
+  test, and local-header build dependencies (`crt/`, `include/ps5/rtld.h`).
+- Console syscall numbers, `-1`/`errno` error handling, unsupported
+  `posix_fallocate` and advisory `posix_fadvise` semantics
+  (`include/freebsd/sys/syscall.h`, `libc/syscalls.c`).
+- Read-only-first private file mappings before writable/executable protection,
+  preserving file contents during relocations (`libc/mman.c`).
+- Network interface enumeration/lookups (`platform/src/libc.c` and its header),
+  portable regex build-rule ordering (`platform/Makefile`), and rebuilding the
+  local libc/CRT plus missing stubs (`platform/tools/setup-sdk.sh`).
+- `sce_stubs/libSceConvertKeycode.c`, `libSceMouse.c`, `libSceScreenShot.c`,
+  and the reviewed source false-positive fingerprints in `.gitleaksignore`.
+- Forever's `fdb2763`: local-UFS `MNT_LOCAL`, Linux interface portability,
+  `PATH_MAX` probe buffers and strengthened filesystem/interface/CPU-count
+  tests (`platform/include/ps5platform/libc.h`, `platform/src/libc.c`,
+  `platform/src/probe_files.c`, `platform/tests/test_platform.c`).
+
+All code patches applied cleanly; the filesystem test changes automatically
+merged with upstream's new heap tests. No local implementation was replaced
+by an upstream equivalent. Earlier upstream work (shared-memory/heap waits,
+file descriptor virtualization, Lapy `/data`, `localeconv`, `iswctype_l`) was
+already in the snapshot base and is inherited, not replayed. Upstream README,
+platform documentation and evidence omitted by the snapshot are retained;
+those packaging omissions are not functional changes.
+
+Qualification on Linux with LLVM 19 (2026-10-25):
+
+- `make -j24`: SDK libraries, CRT and all import stubs built successfully;
+  platform sources and CRT compiled with `-Werror` (imported regex/dlmalloc
+  keep their existing warning policy).
+- `make -C platform test`: 349/349 main checks passed, plus directory records,
+  memory snapshots, descriptor virtualization and elevation suites.
+- `make -C crt test`: loader-prefix registration/remapping checks passed.
+
+The full SDK build still reports warnings in unchanged libc/libufs code, and
+the host linker warns about deprecated `pthread_attr_getstackaddr`; these do
+not occur as platform-library compiler warnings. No console run was performed.
+Host checks and a successful cross-build do not qualify console behavior.
 
 ## The upstream SDK
 
