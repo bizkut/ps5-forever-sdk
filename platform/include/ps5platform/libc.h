@@ -9,12 +9,15 @@
  * by one of our titles.
  *
  *   gmtime_r, localtime_r, utimensat, futimens, dirfd, clock_nanosleep,
- *   arc4random, arc4random_buf, arc4random_uniform, if_nameindex, strcasestr,
+ *   arc4random, arc4random_buf, arc4random_uniform, strcasestr,
  *   memccpy, times, sockatmark, getpwuid, getpwnam_r, posix_madvise, strsignal,
- *   gethostbyaddr, tmpfile,
- *   if_nametoindex, if_indextoname, mkstemp, isatty, link, symlink, readlink,
- *   fchown
+ *   gethostbyaddr, tmpfile, mkstemp, isatty, link, symlink, readlink, fchown
  *                          no system module exports them
+ *   if_nameindex, if_nametoindex, if_indextoname, if_freenameindex
+ *                          no system module exports them; built on libc's
+ *                          getifaddrs, whose AF_LINK entries carry the index
+ *                          (measured in a payload, ps5-proton-ge-custom
+ *                          ps5/probes/iflist; not yet in a title)
  *   openat, unlinkat, fchmodat, fstatat, mkdirat, renameat
  *                          only libkernel_sys exports them, which titles do
  *                          not import: the imports resolve to nothing

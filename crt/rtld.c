@@ -21,6 +21,7 @@ along with this program; see the file COPYING. If not, see
 #include "rtld_payload.h"
 #include "rtld_so.h"
 #include "rtld_sprx.h"
+#include "rtld_prefix.h"
 
 
 /**
@@ -172,8 +173,11 @@ __rtld_find_file(const char *name, char* path) {
 
   path[0] = 0;
   if(name[0] == '/') {
-    if(!(err=__crt_syscall(SYS_stat, name, buf))) {
-      strcpy(path, name);
+    if((err=__rtld_remap_path(name, path, PS5_RTLD_PATH_MAX))) {
+      return err;
+    }
+    if((err=__crt_syscall(SYS_stat, path, buf))) {
+      path[0] = 0;
     }
     return err;
   }
@@ -264,7 +268,13 @@ __rtld_lib_new(rtld_lib_t* parent, const char* soname) {
     root = root->parent;
   }
 
-  if(__rtld_find_file(soname, path)) {
+  if(soname[0] == '/') {
+    /* Canonicalise before the global lookup, even when stat would fail:
+     * a loaded library must not get a duplicate under its old pathname. */
+    if(__rtld_remap_path(soname, path, sizeof(path))) {
+      return 0;
+    }
+  } else if(__rtld_find_file(soname, path)) {
     strcpy(path, soname);
   }
 

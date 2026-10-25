@@ -14,6 +14,19 @@ You should have received a copy of the GNU General Public License
 along with this program; see the file COPYING. If not, see
 <http://www.gnu.org/licenses/>.  */
 
+#include <errno.h>
+#include <sys/types.h>
+
+
+/* The kernel reports a failure with the carry flag set and the error number
+ * in rax. Every stub below jumps here then, so that it returns -1 with errno
+ * set, as the C library does on FreeBSD, rather than the error number. */
+__attribute__((visibility("hidden"))) long
+__libc_syscall_error(int err) {
+  errno = err;
+  return -1;
+}
+
 
 void
 syscall() {
@@ -26,7 +39,11 @@ syscall() {
     "  mov r8,  r9\n"
     "  mov r9,  qword ptr [rsp + 8]\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -41,7 +58,11 @@ __syscall() {
     "  mov r8,  r9\n"
     "  mov r9,  qword ptr [rsp + 8]\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -51,7 +72,11 @@ fork() {
     "  mov rax, 2\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -61,7 +86,11 @@ wait4() {
     "  mov rax, 7\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -71,7 +100,11 @@ link() {
     "  mov rax, 9\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -81,7 +114,11 @@ fchdir() {
     "  mov rax, 13\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -91,7 +128,11 @@ mknod() {
     "  mov rax, 14\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -101,7 +142,11 @@ chown() {
     "  mov rax, 16\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -112,7 +157,11 @@ ptrace() {
     "  mov rax, 26\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -122,7 +171,11 @@ dup() {
     "  mov rax, 41\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -132,7 +185,11 @@ ktrace() {
     "  mov rax, 45\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -142,7 +199,11 @@ setlogin() {
     "  mov rax, 50\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -152,7 +213,11 @@ acct() {
     "  mov rax, 51\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -162,7 +227,11 @@ reboot() {
     "  mov rax, 55\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -172,7 +241,11 @@ revoke() {
     "  mov rax, 56\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -182,7 +255,11 @@ symlink() {
     "  mov rax, 57\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -192,7 +269,11 @@ readlink() {
     "  mov rax, 58\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -202,7 +283,11 @@ umask() {
     "  mov rax, 60\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -212,7 +297,11 @@ chroot() {
     "  mov rax, 61\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -222,7 +311,11 @@ vfork() {
     "  mov rax, 66\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -232,7 +325,11 @@ sbrk() {
     "  mov rax, 69\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -242,7 +339,11 @@ sstk() {
     "  mov rax, 70\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -252,7 +353,11 @@ vadvise() {
     "  mov rax, 72\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -262,7 +367,11 @@ getpgrp() {
     "  mov rax, 81\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -272,7 +381,11 @@ setpgid() {
     "  mov rax, 82\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -282,7 +395,11 @@ swapon() {
     "  mov rax, 85\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -292,7 +409,11 @@ fchown() {
     "  mov rax, 123\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -302,7 +423,11 @@ mkfifo() {
     "  mov rax, 132\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -312,7 +437,11 @@ adjtime() {
     "  mov rax, 140\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -322,7 +451,11 @@ setsid() {
     "  mov rax, 147\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -332,7 +465,11 @@ quotactl() {
     "  mov rax, 148\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -342,7 +479,11 @@ nlm_syscall() {
     "  mov rax, 154\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -352,7 +493,11 @@ nfssvc() {
     "  mov rax, 155\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -362,7 +507,11 @@ lgetfh() {
     "  mov rax, 160\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -372,7 +521,11 @@ getfh() {
     "  mov rax, 161\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -382,7 +535,11 @@ rtprio() {
     "  mov rax, 166\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -392,7 +549,11 @@ semsys() {
     "  mov rax, 169\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -402,7 +563,11 @@ msgsys() {
     "  mov rax, 170\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -412,7 +577,11 @@ shmsys() {
     "  mov rax, 171\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -422,7 +591,11 @@ setfib() {
     "  mov rax, 175\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -432,7 +605,11 @@ ntp_adjtime() {
     "  mov rax, 176\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -442,7 +619,11 @@ setgid() {
     "  mov rax, 181\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -452,7 +633,11 @@ pathconf() {
     "  mov rax, 191\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -462,7 +647,11 @@ fpathconf() {
     "  mov rax, 192\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -472,7 +661,11 @@ undelete() {
     "  mov rax, 205\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -482,7 +675,11 @@ getpgid() {
     "  mov rax, 207\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -492,7 +689,11 @@ semget() {
     "  mov rax, 221\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -502,7 +703,11 @@ semop() {
     "  mov rax, 222\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -512,7 +717,11 @@ msgget() {
     "  mov rax, 225\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -522,7 +731,11 @@ msgsnd() {
     "  mov rax, 226\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -532,7 +745,11 @@ msgrcv() {
     "  mov rax, 227\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -542,7 +759,11 @@ shmat() {
     "  mov rax, 228\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -552,7 +773,11 @@ shmdt() {
     "  mov rax, 230\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -562,7 +787,11 @@ shmget() {
     "  mov rax, 231\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -572,7 +801,11 @@ ffclock_getcounter() {
     "  mov rax, 241\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -582,7 +815,11 @@ ffclock_setestimate() {
     "  mov rax, 242\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -592,7 +829,11 @@ ffclock_getestimate() {
     "  mov rax, 243\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -602,7 +843,11 @@ clock_nanosleep() {
     "  mov rax, 244\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -612,7 +857,11 @@ clock_getcpuclockid2() {
     "  mov rax, 247\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -622,7 +871,11 @@ ntp_gettime() {
     "  mov rax, 248\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -632,7 +885,11 @@ minherit() {
     "  mov rax, 250\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -642,7 +899,11 @@ rfork() {
     "  mov rax, 251\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -652,7 +913,11 @@ lchown() {
     "  mov rax, 254\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -662,7 +927,11 @@ aio_read() {
     "  mov rax, 255\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -672,7 +941,11 @@ aio_write() {
     "  mov rax, 256\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -682,7 +955,11 @@ lio_listio() {
     "  mov rax, 257\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -692,7 +969,11 @@ lchmod() {
     "  mov rax, 274\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -702,7 +983,11 @@ lutimes() {
     "  mov rax, 276\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -712,7 +997,11 @@ nstat() {
     "  mov rax, 278\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -722,7 +1011,11 @@ nfstat() {
     "  mov rax, 279\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -732,7 +1025,11 @@ nlstat() {
     "  mov rax, 280\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -742,7 +1039,11 @@ fhopen() {
     "  mov rax, 298\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -752,7 +1053,11 @@ fhstat() {
     "  mov rax, 299\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -762,7 +1067,11 @@ modnext() {
     "  mov rax, 300\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -772,7 +1081,11 @@ modstat() {
     "  mov rax, 301\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -782,7 +1095,11 @@ modfnext() {
     "  mov rax, 302\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -792,7 +1109,11 @@ modfind() {
     "  mov rax, 303\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -802,7 +1123,11 @@ kldload() {
     "  mov rax, 304\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -812,7 +1137,11 @@ kldunload() {
     "  mov rax, 305\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -822,7 +1151,11 @@ kldfind() {
     "  mov rax, 306\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -832,7 +1165,11 @@ kldnext() {
     "  mov rax, 307\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -842,7 +1179,11 @@ kldstat() {
     "  mov rax, 308\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -852,7 +1193,11 @@ kldfirstmod() {
     "  mov rax, 309\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -862,7 +1207,11 @@ setresuid() {
     "  mov rax, 311\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -872,7 +1221,11 @@ setresgid() {
     "  mov rax, 312\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -882,7 +1235,11 @@ aio_return() {
     "  mov rax, 314\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -892,7 +1249,11 @@ aio_suspend() {
     "  mov rax, 315\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -902,7 +1263,11 @@ aio_cancel() {
     "  mov rax, 316\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -912,7 +1277,11 @@ aio_error() {
     "  mov rax, 317\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -922,7 +1291,11 @@ yield() {
     "  mov rax, 321\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -932,7 +1305,11 @@ utrace() {
     "  mov rax, 335\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -942,7 +1319,11 @@ kldsym() {
     "  mov rax, 337\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -952,7 +1333,11 @@ jail() {
     "  mov rax, 338\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -962,7 +1347,11 @@ nnpfs_syscall() {
     "  mov rax, 339\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -972,7 +1361,11 @@ __acl_get_file() {
     "  mov rax, 347\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -982,7 +1375,11 @@ __acl_set_file() {
     "  mov rax, 348\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -992,7 +1389,11 @@ __acl_get_fd() {
     "  mov rax, 349\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1002,7 +1403,11 @@ __acl_set_fd() {
     "  mov rax, 350\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1012,7 +1417,11 @@ __acl_delete_file() {
     "  mov rax, 351\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1022,7 +1431,11 @@ __acl_delete_fd() {
     "  mov rax, 352\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1032,7 +1445,11 @@ __acl_aclcheck_file() {
     "  mov rax, 353\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1042,7 +1459,11 @@ __acl_aclcheck_fd() {
     "  mov rax, 354\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1052,7 +1473,11 @@ extattrctl() {
     "  mov rax, 355\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1062,7 +1487,11 @@ extattr_set_file() {
     "  mov rax, 356\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1072,7 +1501,11 @@ extattr_get_file() {
     "  mov rax, 357\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1082,7 +1515,11 @@ extattr_delete_file() {
     "  mov rax, 358\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1092,7 +1529,11 @@ aio_waitcomplete() {
     "  mov rax, 359\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1102,7 +1543,11 @@ getresuid() {
     "  mov rax, 360\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1112,7 +1557,11 @@ getresgid() {
     "  mov rax, 361\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1122,7 +1571,11 @@ extattr_set_fd() {
     "  mov rax, 371\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1132,7 +1585,11 @@ extattr_get_fd() {
     "  mov rax, 372\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1142,7 +1599,11 @@ extattr_delete_fd() {
     "  mov rax, 373\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1152,7 +1613,11 @@ __setugid() {
     "  mov rax, 374\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1162,7 +1627,11 @@ eaccess() {
     "  mov rax, 376\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1172,7 +1641,11 @@ afs3_syscall() {
     "  mov rax, 377\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1183,7 +1656,11 @@ __mac_get_proc() {
     "  mov rax, 384\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1193,7 +1670,11 @@ __mac_set_proc() {
     "  mov rax, 385\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1203,7 +1684,11 @@ __mac_get_fd() {
     "  mov rax, 386\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1213,7 +1698,11 @@ __mac_get_file() {
     "  mov rax, 387\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1223,7 +1712,11 @@ __mac_set_fd() {
     "  mov rax, 388\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1233,7 +1726,11 @@ __mac_set_file() {
     "  mov rax, 389\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1243,7 +1740,11 @@ kenv() {
     "  mov rax, 390\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1253,7 +1754,11 @@ lchflags() {
     "  mov rax, 391\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1263,7 +1768,11 @@ mac_syscall() {
     "  mov rax, 394\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1273,7 +1782,11 @@ getfsstat() {
     "  mov rax, 395\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1283,7 +1796,11 @@ statfs() {
     "  mov rax, 396\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1293,7 +1810,11 @@ fstatfs() {
     "  mov rax, 397\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1303,7 +1824,11 @@ fhstatfs() {
     "  mov rax, 398\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1313,7 +1838,11 @@ __mac_get_pid() {
     "  mov rax, 409\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1323,7 +1852,11 @@ __mac_get_link() {
     "  mov rax, 410\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1333,7 +1866,11 @@ __mac_set_link() {
     "  mov rax, 411\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1343,7 +1880,11 @@ extattr_set_link() {
     "  mov rax, 412\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1353,7 +1894,11 @@ extattr_get_link() {
     "  mov rax, 413\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1363,7 +1908,11 @@ extattr_delete_link() {
     "  mov rax, 414\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1373,7 +1922,11 @@ __mac_execve() {
     "  mov rax, 415\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1383,7 +1936,11 @@ swapoff() {
     "  mov rax, 424\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1393,7 +1950,11 @@ __acl_get_link() {
     "  mov rax, 425\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1403,7 +1964,11 @@ __acl_set_link() {
     "  mov rax, 426\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1413,7 +1978,11 @@ __acl_delete_link() {
     "  mov rax, 427\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1423,7 +1992,11 @@ __acl_aclcheck_link() {
     "  mov rax, 428\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1433,7 +2006,11 @@ thr_create() {
     "  mov rax, 430\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1443,7 +2020,11 @@ thr_exit() {
     "  mov rax, 431\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1453,7 +2034,11 @@ thr_self() {
     "  mov rax, 432\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1463,7 +2048,11 @@ thr_kill() {
     "  mov rax, 433\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1473,7 +2062,11 @@ jail_attach() {
     "  mov rax, 436\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1483,7 +2076,11 @@ extattr_list_fd() {
     "  mov rax, 437\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1493,7 +2090,11 @@ extattr_list_file() {
     "  mov rax, 438\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1503,7 +2104,11 @@ extattr_list_link() {
     "  mov rax, 439\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1513,7 +2118,11 @@ thr_suspend() {
     "  mov rax, 442\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1523,7 +2132,11 @@ thr_wake() {
     "  mov rax, 443\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1533,7 +2146,11 @@ kldunloadf() {
     "  mov rax, 444\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1543,7 +2160,11 @@ audit() {
     "  mov rax, 445\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1553,7 +2174,11 @@ auditon() {
     "  mov rax, 446\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1563,7 +2188,11 @@ getauid() {
     "  mov rax, 447\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1573,7 +2202,11 @@ setauid() {
     "  mov rax, 448\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1583,7 +2216,11 @@ getaudit() {
     "  mov rax, 449\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1593,7 +2230,11 @@ setaudit() {
     "  mov rax, 450\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1603,7 +2244,11 @@ getaudit_addr() {
     "  mov rax, 451\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1613,7 +2258,11 @@ setaudit_addr() {
     "  mov rax, 452\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1623,7 +2272,11 @@ auditctl() {
     "  mov rax, 453\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1633,7 +2286,11 @@ thr_new() {
     "  mov rax, 455\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1643,7 +2300,11 @@ kmq_open() {
     "  mov rax, 457\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1653,7 +2314,11 @@ kmq_setattr() {
     "  mov rax, 458\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1663,7 +2328,11 @@ kmq_timedreceive() {
     "  mov rax, 459\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1673,7 +2342,11 @@ kmq_timedsend() {
     "  mov rax, 460\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1683,7 +2356,11 @@ kmq_notify() {
     "  mov rax, 461\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1693,7 +2370,11 @@ kmq_unlink() {
     "  mov rax, 462\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1703,7 +2384,11 @@ abort2() {
     "  mov rax, 463\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1713,7 +2398,11 @@ thr_set_name() {
     "  mov rax, 464\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1723,7 +2412,11 @@ aio_fsync() {
     "  mov rax, 465\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1733,7 +2426,11 @@ sctp_peeloff() {
     "  mov rax, 471\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1743,7 +2440,11 @@ sctp_generic_sendmsg() {
     "  mov rax, 472\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1753,7 +2454,11 @@ sctp_generic_sendmsg_iov() {
     "  mov rax, 473\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1763,7 +2468,11 @@ sctp_generic_recvmsg() {
     "  mov rax, 474\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1773,7 +2482,11 @@ thr_kill2() {
     "  mov rax, 481\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1783,7 +2496,11 @@ cpuset() {
     "  mov rax, 484\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1793,7 +2510,11 @@ cpuset_setid() {
     "  mov rax, 485\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1803,7 +2524,11 @@ faccessat() {
     "  mov rax, 489\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1813,7 +2538,11 @@ fchmodat() {
     "  mov rax, 490\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1823,7 +2552,11 @@ fchownat() {
     "  mov rax, 491\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1833,7 +2566,11 @@ fexecve() {
     "  mov rax, 492\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1843,7 +2580,11 @@ fstatat() {
     "  mov rax, 493\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1853,7 +2594,11 @@ futimesat() {
     "  mov rax, 494\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1863,7 +2608,11 @@ linkat() {
     "  mov rax, 495\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1873,7 +2622,11 @@ mkdirat() {
     "  mov rax, 496\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1883,7 +2636,11 @@ mkfifoat() {
     "  mov rax, 497\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1893,7 +2650,11 @@ mknodat() {
     "  mov rax, 498\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1903,7 +2664,11 @@ openat() {
     "  mov rax, 499\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1913,7 +2678,11 @@ readlinkat() {
     "  mov rax, 500\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1923,7 +2692,11 @@ renameat() {
     "  mov rax, 501\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1933,7 +2706,11 @@ symlinkat() {
     "  mov rax, 502\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1943,7 +2720,11 @@ unlinkat() {
     "  mov rax, 503\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1953,7 +2734,11 @@ posix_openpt() {
     "  mov rax, 504\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1963,7 +2748,11 @@ gssd_syscall() {
     "  mov rax, 505\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1973,7 +2762,11 @@ jail_get() {
     "  mov rax, 506\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1983,7 +2776,11 @@ jail_set() {
     "  mov rax, 507\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -1993,7 +2790,11 @@ jail_remove() {
     "  mov rax, 508\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2003,7 +2804,11 @@ closefrom() {
     "  mov rax, 509\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2013,7 +2818,11 @@ semctl() {
     "  mov rax, 510\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2023,7 +2832,11 @@ msgctl() {
     "  mov rax, 511\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2033,7 +2846,11 @@ shmctl() {
     "  mov rax, 512\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2043,7 +2860,11 @@ lpathconf() {
     "  mov rax, 513\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2053,7 +2874,11 @@ __cap_rights_get() {
     "  mov rax, 515\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2063,7 +2888,11 @@ cap_enter() {
     "  mov rax, 516\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2073,7 +2902,11 @@ cap_getmode() {
     "  mov rax, 517\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2083,7 +2916,11 @@ pdfork() {
     "  mov rax, 518\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2093,7 +2930,11 @@ pdkill() {
     "  mov rax, 519\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2103,7 +2944,11 @@ pdgetpid() {
     "  mov rax, 520\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2113,7 +2958,11 @@ getloginclass() {
     "  mov rax, 523\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2123,7 +2972,11 @@ setloginclass() {
     "  mov rax, 524\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2133,7 +2986,11 @@ rctl_get_racct() {
     "  mov rax, 525\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2143,7 +3000,11 @@ rctl_get_rules() {
     "  mov rax, 526\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2153,7 +3014,11 @@ rctl_get_limits() {
     "  mov rax, 527\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2163,7 +3028,11 @@ rctl_add_rule() {
     "  mov rax, 528\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
@@ -2173,187 +3042,264 @@ rctl_remove_rule() {
     "  mov rax, 529\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
-void
-posix_fallocate() {
-  asm(".intel_syntax noprefix\n"
-    "  mov rax, 530\n"
-    "  mov r10, rcx\n"
-    "  syscall\n"
-    "  ret\n"
-    );
+/* The console has no posix_fallocate or posix_fadvise: FreeBSD's numbers 530
+ * and 531 are obsolete slots in its system call table (the 5.50 kernel's
+ * syscallnames; Relapse-Exploit's src/utils/syscalls.js agrees). Both
+ * return an error number instead of setting errno, as POSIX specifies, so
+ * callers such as Wine take their fallback. */
+int
+posix_fallocate(int fd, off_t offset, off_t len) {
+  (void)fd;
+  (void)offset;
+  (void)len;
+  return EOPNOTSUPP;
 }
 
-void
-posix_fadvise() {
-  asm(".intel_syntax noprefix\n"
-    "  mov rax, 531\n"
-    "  mov r10, rcx\n"
-    "  syscall\n"
-    "  ret\n"
-    );
+int
+posix_fadvise(int fd, off_t offset, off_t len, int advice) {
+  (void)fd;
+  (void)offset;
+  (void)len;
+  (void)advice;
+  return 0;  /* advice only */
 }
+
+/* FreeBSD 10/11 placed the calls below at 532-549. The console keeps those
+ * numbers for its own calls (regmgr_call, jitshm_*, dl_*, evf_*,
+ * query_memory_protection, batch_map, osem_create) and has these at 677-694
+ * (the 5.50 kernel's syscallnames table; Relapse-Exploit's syscalls.js has
+ * the same numbers). FreeBSD's numbers made futimens call evf_cancel with a
+ * file descriptor as the event flag, failing with ESRCH (Wine, 2026-10-03). */
 
 void
 wait6() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 532\n"
+    "  mov rax, 677\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 cap_rights_limit() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 533\n"
+    "  mov rax, 678\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 cap_ioctls_limit() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 534\n"
+    "  mov rax, 679\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 cap_ioctls_get() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 535\n"
+    "  mov rax, 680\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 cap_fcntls_limit() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 536\n"
+    "  mov rax, 681\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 cap_fcntls_get() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 537\n"
+    "  mov rax, 682\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 bindat() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 538\n"
+    "  mov rax, 683\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 connectat() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 539\n"
+    "  mov rax, 684\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 chflagsat() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 540\n"
+    "  mov rax, 685\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 aio_mlock() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 543\n"
+    "  mov rax, 688\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 procctl() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 544\n"
+    "  mov rax, 689\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 ppoll() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 545\n"
+    "  mov rax, 690\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 futimens() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 546\n"
+    "  mov rax, 691\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 utimensat() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 547\n"
+    "  mov rax, 692\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 numa_getaffinity() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 548\n"
+    "  mov rax, 693\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 
 void
 numa_setaffinity() {
   asm(".intel_syntax noprefix\n"
-    "  mov rax, 549\n"
+    "  mov rax, 694\n"
     "  mov r10, rcx\n"
     "  syscall\n"
+    "  jb 1f\n"
     "  ret\n"
+    "1:\n"
+    "  mov edi, eax\n"
+    "  jmp __libc_syscall_error\n"
     );
 }
 

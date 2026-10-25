@@ -13,7 +13,9 @@
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <ifaddrs.h>
 #include <net/if.h>
+#include <net/if_dl.h>
 #include <netdb.h>
 #include <netinet/in.h>
 #include <pthread.h>
@@ -761,32 +763,84 @@ ps5_getnameinfo(const void *address, unsigned int length, char *host, unsigned i
    return EAI_FAIL;
 }
 
+/* The interfaces as libc's getifaddrs lists them: one AF_LINK entry per
+ * interface, carrying its index in sockaddr_dl, as FreeBSD's own libc does.
+ * The returned list is one allocation, names included. */
 struct if_nameindex *
 ps5_if_nameindex(void)
 {
-   errno = ENOSYS;
-   return NULL;
+   struct ifaddrs *list, *ifa;
+   struct if_nameindex *result, *entry;
+   size_t count = 0, names = 0;
+   char *name;
+
+   if (getifaddrs(&list))
+      return NULL;
+   for (ifa = list; ifa; ifa = ifa->ifa_next)
+      if (ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_LINK) {
+         count++;
+         names += strlen(ifa->ifa_name) + 1;
+      }
+   result = malloc((count + 1) * sizeof(*result) + names);
+   if (!result) {
+      freeifaddrs(list);
+      errno = ENOMEM;
+      return NULL;
+   }
+   entry = result;
+   name = (char *)(result + count + 1);
+   for (ifa = list; ifa; ifa = ifa->ifa_next)
+      if (ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_LINK) {
+         entry->if_index = ((const struct sockaddr_dl *)ifa->ifa_addr)->sdl_index;
+         entry->if_name = strcpy(name, ifa->ifa_name);
+         name += strlen(name) + 1;
+         entry++;
+      }
+   entry->if_index = 0;
+   entry->if_name = NULL;
+   freeifaddrs(list);
+   return result;
 }
 
 unsigned int
 ps5_if_nametoindex(const char *name)
 {
-   (void)name;
-   errno = ENXIO;
-   return 0;
+   struct ifaddrs *list, *ifa;
+   unsigned int index = 0;
+
+   if (getifaddrs(&list))
+      return 0;
+   for (ifa = list; ifa && !index; ifa = ifa->ifa_next)
+      if (ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_LINK && !strcmp(ifa->ifa_name, name))
+         index = ((const struct sockaddr_dl *)ifa->ifa_addr)->sdl_index;
+   freeifaddrs(list);
+   if (!index)
+      errno = ENXIO;
+   return index;
 }
 
 char *
 ps5_if_indextoname(unsigned int index, char *name)
 {
-   (void)index;
-   (void)name;
-   errno = ENXIO;
-   return NULL;
+   struct ifaddrs *list, *ifa;
+   char *result = NULL;
+
+   if (getifaddrs(&list))
+      return NULL;
+   for (ifa = list; ifa && !result; ifa = ifa->ifa_next)
+      if (ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_LINK &&
+          ((const struct sockaddr_dl *)ifa->ifa_addr)->sdl_index == index)
+         result = strncpy(name, ifa->ifa_name, IF_NAMESIZE);
+   freeifaddrs(list);
+   if (result)
+      name[IF_NAMESIZE - 1] = '\0';
+   else
+      errno = ENXIO;
+   return result;
 }
 
 void
 ps5_if_freenameindex(struct if_nameindex *list)
 {
-   (void)list;
+   free(list);
 }

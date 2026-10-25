@@ -55,13 +55,17 @@ HOST_HEAP_OBJ := build/host/dlmalloc/mspace.o
 
 all: build/ps5/libps5platform.a
 
-build/ps5/%.o: src/%.c $(HEADERS)
-	@mkdir -p build/ps5
-	$(CC) $(CFLAGS) -c $< -o $@
-
+# The regex engine's pattern rule comes first: GNU make 3.81 (macOS's
+# /usr/bin/make) takes the first pattern rule that matches, where newer makes
+# take the one with the shortest stem, so build/ps5/regex/*.o must not reach
+# the generic rule (its directory and flags are the engine's own).
 build/ps5/regex/%.o: src/regex/%.c $(REGEX_HEADERS)
 	@mkdir -p build/ps5/regex
 	$(CC) $(REGEX_CFLAGS) -c $< -o $@
+
+build/ps5/%.o: src/%.c $(HEADERS)
+	@mkdir -p build/ps5
+	$(CC) $(CFLAGS) -c $< -o $@
 
 build/ps5/dlmalloc/mspace.o: src/dlmalloc/mspace.c $(HEAP_HEADERS)
 	@mkdir -p build/ps5/dlmalloc

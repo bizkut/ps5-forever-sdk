@@ -87,23 +87,41 @@ mprotect(const void* addr, size_t size, int prot) {
 }
 
 
+/**
+ * Two cases are mapped in two steps, then given the requested protection:
+ * executable memory, whose PROT_EXEC only kernel_mprotect grants; and a
+ * private file mapping with write access. The console's kernel writes the
+ * latter's changes through to the file when it is writable from the start,
+ * while one mapped read-only and then made writable is copy-on-write
+ * (ps5-proton-ge-custom ps5/probes/mapcow, firmware 5.50: Wine's DLL
+ * relocations reached the installed files).
+ **/
 void*
 mmap(void* addr, size_t size, int prot, int flags, int fd, off_t offset) {
+  int map_prot = prot & ~PROT_EXEC;
   void *map_addr;
 
-  if(!(prot & PROT_EXEC)) {
+  if((flags & MAP_PRIVATE) && !(flags & MAP_ANON)) {
+    map_prot &= ~PROT_WRITE;
+  }
+  if(map_prot == prot) {
     return sys_mmap(addr, size, prot, flags, fd, offset);
   }
 
-  prot &= ~PROT_EXEC;
-  if((map_addr=sys_mmap(addr, size, prot, flags, fd, offset)) == MAP_FAILED) {
+  if((map_addr=sys_mmap(addr, size, map_prot, flags, fd, offset)) == MAP_FAILED) {
     return map_addr;
   }
 
-  prot |= PROT_EXEC;
-  if(kernel_mprotect(-1, (intptr_t)map_addr, size, prot)) {
+  if(prot & PROT_EXEC) {
+    if(kernel_mprotect(-1, (intptr_t)map_addr, size, prot)) {
+      munmap(map_addr, size);
+      errno = EPERM;
+      return MAP_FAILED;
+    }
+  } else if(sys_mprotect(map_addr, size, prot)) {
+    int error = errno;
     munmap(map_addr, size);
-    errno = EPERM;
+    errno = error;
     return MAP_FAILED;
   }
 

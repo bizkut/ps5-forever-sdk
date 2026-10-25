@@ -82,6 +82,32 @@ install -m 0755 "$tree/host/bin/prospero-clang" "$tree/host/bin/prospero-clang++
 make -s -C "$tree/include" install DESTDIR="$staging/ps5-payload-sdk"
 make -s -C "$tree/platform" clean
 make -s -C "$tree/platform" install DESTDIR="$staging/ps5-payload-sdk"
+# libc: the fork changed it (a06b382: a failed system call returns -1 and
+# sets errno, as FreeBSD's libc does, instead of returning the error
+# number), so this revision's libc replaces the release's.
+make -s -C "$tree/libc" clean
+make -s -C "$tree/libc" install DESTDIR="$staging/ps5-payload-sdk"
+make -s -C "$tree/libc" clean
+# CRT: the root loader owns the opt-in path-prefix registration used by
+# title hosts; shared objects delegate dlopen to that root.
+make -s -C "$tree/crt" clean
+make -s -C "$tree/crt" install DESTDIR="$staging/ps5-payload-sdk"
+make -s -C "$tree/crt" clean
+# Import stubs: the fork adds modules the release has no stub for
+# (sce_stubs/*.c, generated from firmware modules with genstub.py). The
+# release's own stubs stay as released; only the missing ones are built.
+added=()
+for source in "$tree"/sce_stubs/*.c; do
+    stub=$(basename -- "${source%.c}").so
+    [[ -e $staging/ps5-payload-sdk/target/lib/$stub ]] || added+=("$stub")
+done
+if (( ${#added[@]} )); then
+    make -s -C "$tree/sce_stubs" "${added[@]}"
+    for stub in "${added[@]}"; do
+        install -m 0755 "$tree/sce_stubs/$stub" "$staging/ps5-payload-sdk/target/lib/$stub"
+    done
+    make -s -C "$tree/sce_stubs" clean
+fi
 printf '%s\n' "$revision" >"$staging/ps5-payload-sdk/.ps5-sdk-revision"
 
 # Into place by content: a file the new revision did not change keeps its

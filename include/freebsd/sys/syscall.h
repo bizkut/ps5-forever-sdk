@@ -447,25 +447,28 @@
 #define	SYS_rctl_get_limits	527
 #define	SYS_rctl_add_rule	528
 #define	SYS_rctl_remove_rule	529
-#define	SYS_posix_fallocate	530
-#define	SYS_posix_fadvise	531
-#define	SYS_wait6	532
-#define	SYS_cap_rights_limit	533
-#define	SYS_cap_ioctls_limit	534
-#define	SYS_cap_ioctls_get	535
-#define	SYS_cap_fcntls_limit	536
-#define	SYS_cap_fcntls_get	537
-#define	SYS_bindat	538
-#define	SYS_connectat	539
-#define	SYS_chflagsat	540
-#define	SYS_accept4	541
-#define	SYS_pipe2	542
-#define	SYS_aio_mlock	543
-#define	SYS_procctl	544
-#define	SYS_ppoll	545
-#define	SYS_futimens	546
-#define	SYS_utimensat	547
-#define	SYS_numa_getaffinity	548
-#define	SYS_numa_setaffinity	549
-#define	SYS_fdatasync	550
-#define	SYS_MAXSYSCALL	551
+/* The console's numbers from here on differ from FreeBSD 11's: it keeps
+ * 532-549 for its own calls and has FreeBSD's at 658 and 677-694, and no
+ * posix_fallocate or posix_fadvise (530 and 531 are obsolete slots). From the
+ * 5.50 kernel's syscallnames table (724 entries); Relapse-Exploit's
+ * src/utils/syscalls.js has the same numbers. */
+#define	SYS_wait6	677
+#define	SYS_cap_rights_limit	678
+#define	SYS_cap_ioctls_limit	679
+#define	SYS_cap_ioctls_get	680
+#define	SYS_cap_fcntls_limit	681
+#define	SYS_cap_fcntls_get	682
+#define	SYS_bindat	683
+#define	SYS_connectat	684
+#define	SYS_chflagsat	685
+#define	SYS_accept4	686
+#define	SYS_pipe2	687
+#define	SYS_aio_mlock	688
+#define	SYS_procctl	689
+#define	SYS_ppoll	690
+#define	SYS_futimens	691
+#define	SYS_utimensat	692
+#define	SYS_numa_getaffinity	693
+#define	SYS_numa_setaffinity	694
+#define	SYS_fdatasync	658
+#define	SYS_MAXSYSCALL	724
