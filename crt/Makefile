@@ -27,7 +27,8 @@ HOST_CC ?= cc
 HOST_CFLAGS := -std=c11 -O1 -Wall -Wextra -Werror -I../include
 
 OBJ := crt.o syscall.o klog.o nid.o kernel.o rtld.o rtld_so.o rtld_sprx.o \
-       rtld_payload.o rtld_dlfcn.o rtld_prefix.o mdbg.o patch.o kernel_procio.o _start.o
+       rtld_payload.o rtld_dlfcn.o rtld_prefix.o mdbg.o patch.o kernel_procio.o \
+       kernel_iommu.o _start.o
 
 .PHONY: all clean install test
 

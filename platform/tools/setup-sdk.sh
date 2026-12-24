@@ -15,10 +15,9 @@
 # along with this program; see the file COPYING. If not see
 # <http://www.gnu.org/licenses/>.
 #
-# Installs this fork of the payload SDK into a project's SDK directory: the
-# upstream release this fork is based on, whose binaries (crt, libc, stubs,
-# libc++, tools) are the ones validated on the console, with this tree's
-# headers and platform layer installed over it.
+# Installs the upstream release with this fork's compiler wrappers, headers,
+# platform layer, libc, CRT and additional import stubs. The CRT is rebuilt
+# from this tree, so keep its firmware support in sync with the release.
 #
 #   platform/tools/setup-sdk.sh <sdk-dir> <revision> [download-cache]
 #
@@ -31,8 +30,8 @@
 # .ps5-sdk-revision, which consumers compare against their pin.
 set -euo pipefail
 
-release_url="https://github.com/ps5-payload-dev/sdk/releases/download/v0.42/ps5-payload-sdk.zip"
-release_hash="8cfbc7cd5811e719eb4f0c47eea668d3dc7b40bc8ab11c4a5031d40c23ec02da"
+release_url="https://github.com/ps5-payload-dev/sdk/releases/download/v0.50/ps5-payload-sdk.zip"
+release_hash="2993a69e52fea04a32bf1753318fc60b3f918ab635bdf946870e7d1849557bb2"
 
 [[ $# == 2 || $# == 3 ]] || {
     echo "usage: ${0##*/} <sdk-dir> <revision> [download-cache]" >&2
@@ -120,4 +119,4 @@ else
     rm -rf -- "$sdk"
     mv -- "$staging/ps5-payload-sdk" "$sdk"
 fi
-echo "==> [sdk] $sdk: payload SDK v0.42 with the PS5 fork at $revision"
+echo "==> [sdk] $sdk: payload SDK v0.50 with the PS5 fork at $revision"
